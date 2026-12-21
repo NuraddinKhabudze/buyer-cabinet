@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { DEMO_STATES, type DemoState } from '../domain/scenario'
 
 interface Props {
@@ -6,6 +7,12 @@ interface Props {
 }
 
 export function DemoSwitcher({ current, onChange }: Props) {
+  const activeRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [current.id])
+
   return (
     <section className="demo" aria-label="Демо-режим">
       <div className="demo__inner">
@@ -17,6 +24,7 @@ export function DemoSwitcher({ current, onChange }: Props) {
           {DEMO_STATES.map((state, index) => (
             <button
               key={state.id}
+              ref={state.id === current.id ? activeRef : undefined}
               type="button"
               role="radio"
               aria-checked={state.id === current.id}

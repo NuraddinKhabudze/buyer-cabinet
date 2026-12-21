@@ -9,7 +9,10 @@ export function Requisites({ order }: Props) {
   const { payer } = order
   return (
     <section className="card requisites" aria-labelledby="requisites-title">
-      <h2 id="requisites-title" className="section-title">Покупатель и плательщик</h2>
+      <div>
+        <p className="overline">Реквизиты</p>
+        <h2 id="requisites-title" className="section-title">Покупатель и плательщик</h2>
+      </div>
       <dl className="requisites__list">
         <div>
           <dt>Организация</dt>

@@ -26,7 +26,10 @@ export function StatusTracks({ view }: Props) {
   return (
     <section className="tracks" aria-label="Ход выполнения">
       <div className="card track">
-        <h2 className="section-title">Обработка заявки</h2>
+        <div>
+          <p className="overline">Шаг {view.processingIndex + 1} из {PROCESSING_STAGES.length}</p>
+          <h2 className="section-title">Обработка заявки</h2>
+        </div>
         <ol className="steps">
           {PROCESSING_STAGES.map((stage, index) => {
             const state = stepState(index, view.processingIndex, lastProcessing)
@@ -51,7 +54,10 @@ export function StatusTracks({ view }: Props) {
       </div>
 
       <div className="card track track--payment">
-        <h2 className="section-title">Оплата</h2>
+        <div>
+          <p className="overline">Отдельно от обработки</p>
+          <h2 className="section-title">Оплата</h2>
+        </div>
         <ol className="steps steps--compact">
           {PAYMENT_STAGES.map((stage, index) => {
             const state = stepState(index, paymentIndex, paymentDone)
