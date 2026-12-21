@@ -7,6 +7,8 @@ import { OrderHeader } from './components/OrderHeader'
 import { StatusTracks } from './components/StatusTracks'
 import { ItemsList } from './components/ItemsList'
 import { Requisites } from './components/Requisites'
+import { MobilePayBar } from './components/MobilePayBar'
+import { Icon } from './components/Icon'
 
 const order = orderData as Order
 
@@ -42,10 +44,16 @@ export default function App() {
       <DemoSwitcher current={demo} onChange={changeState} />
       <div className="page">
         <header className="topbar">
-          <span className="topbar__brand">Кабинет покупателя</span>
-          <span className="topbar__user">{order.payer.name}</span>
+          <span className="topbar__brand">
+            <span className="topbar__logo"><Icon name="logo" size={18} /></span>
+            Кабинет покупателя
+          </span>
+          <span className="topbar__user">
+            <span className="topbar__avatar" aria-hidden="true">УП</span>
+            {order.payer.name}
+          </span>
         </header>
-        <main className="layout">
+        <main className="layout" key={demo.id}>
           <OrderHeader order={order} view={view} />
           <StatusTracks view={view} />
           <ItemsList view={view} />
@@ -55,6 +63,7 @@ export default function App() {
           Учебный прототип. Все реквизиты и документы вымышленные, счёт не предназначен для оплаты.
         </footer>
       </div>
+      <MobilePayBar order={order} view={view} />
     </>
   )
 }

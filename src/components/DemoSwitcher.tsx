@@ -11,7 +11,7 @@ export function DemoSwitcher({ current, onChange }: Props) {
       <div className="demo__inner">
         <div className="demo__intro">
           <span className="demo__badge">Демо</span>
-          <span className="demo__hint">Переключите этап, чтобы увидеть, как меняется страница покупателя</span>
+          <span className="demo__hint">{current.note}</span>
         </div>
         <div className="demo__options" role="radiogroup" aria-label="Этап заявки">
           {DEMO_STATES.map((state, index) => (

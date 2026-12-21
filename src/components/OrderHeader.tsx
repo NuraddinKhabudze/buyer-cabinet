@@ -2,6 +2,7 @@ import { PROCESSING_STAGES, type OrderView } from '../domain/scenario'
 import { formatRub, pluralPositions, positionsGenitive, pricedTotalKopecks } from '../domain/money'
 import type { Order } from '../domain/types'
 import { InvoiceButton } from './InvoiceButton'
+import { Icon } from './Icon'
 
 interface Props {
   order: Order
@@ -28,11 +29,14 @@ export function OrderHeader({ order, view }: Props) {
         </div>
 
         <div className={`next-step next-step--${view.nextStep.kind}`} role="status">
+          <span className="next-step__icon"><Icon name={view.nextStep.icon} size={22} /></span>
+          <div className="next-step__body">
           <p className="next-step__kicker">
             {view.nextStep.kind === 'required' ? 'Нужно ваше действие' : 'Что дальше'}
           </p>
           <p className="next-step__title">{view.nextStep.title}</p>
           <p className="next-step__text">{view.nextStep.text}</p>
+          </div>
         </div>
       </div>
 

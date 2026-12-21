@@ -1,6 +1,7 @@
 import { formatRub, pluralPositions, pricedTotalKopecks } from '../domain/money'
 import type { OrderView } from '../domain/scenario'
 import type { OrderItem } from '../domain/types'
+import { Icon } from './Icon'
 
 interface Props {
   view: OrderView
@@ -9,7 +10,7 @@ interface Props {
 function PendingOffer({ queued }: { queued: boolean }) {
   return (
     <div className="offer offer--pending">
-      <span className="offer__tag">{queued ? 'В очереди на подбор' : 'Ищем у поставщиков'}</span>
+      <span className="offer__tag"><Icon name="search" size={14} />{queued ? 'В очереди на подбор' : 'Ищем у поставщиков'}</span>
       <span className="offer__hint">Цена и срок появятся после подбора</span>
     </div>
   )
@@ -30,8 +31,8 @@ function ItemRow({ item, index, queued }: { item: OrderItem; index: number; queu
           <PendingOffer queued={queued} />
         ) : (
           <div className="offer">
-            <span className="item__caption">
-              <span aria-hidden="true">→ </span>Предлагаем
+            <span className="item__caption item__caption--offer">
+              <Icon name="check" size={13} />Подобрано — предлагаем
             </span>
             <span className="offer__name">{item.supplierName}</span>
             {item.supplierSku && <span className="offer__sku">Арт. {item.supplierSku}</span>}

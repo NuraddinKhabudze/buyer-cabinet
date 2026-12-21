@@ -69,8 +69,11 @@ export const PAYMENT_STAGES: StageInfo<PaymentStage>[] = [
 
 export type ActionKind = 'required' | 'none'
 
+export type NextStepIcon = 'action' | 'wait' | 'box' | 'truck'
+
 export interface NextStep {
   kind: ActionKind
+  icon: NextStepIcon
   title: string
   text: string
 }
@@ -81,15 +84,16 @@ export interface DemoState {
   processing: ProcessingStage
   payment: PaymentStage
   matchedIds: number[] | 'as-is'
+  note: string
 }
 
 export const DEMO_STATES: DemoState[] = [
-  { id: 'received', label: 'Получена', processing: 'received', payment: 'not_issued', matchedIds: [] },
-  { id: 'matching', label: 'Подбор', processing: 'matching', payment: 'not_issued', matchedIds: [1, 2, 3, 4, 5, 6] },
-  { id: 'offer', label: 'Ждёт оплаты', processing: 'offer_ready', payment: 'awaiting', matchedIds: 'as-is' },
-  { id: 'checking', label: 'Оплата проверяется', processing: 'offer_ready', payment: 'checking', matchedIds: 'as-is' },
-  { id: 'assembling', label: 'Собираем', processing: 'assembling', payment: 'paid', matchedIds: 'as-is' },
-  { id: 'shipped', label: 'Отгружен', processing: 'shipped', payment: 'paid', matchedIds: 'as-is' },
+  { id: 'received', label: 'Получена', processing: 'received', payment: 'not_issued', matchedIds: [], note: 'Заявка только поступила: подбор не начат, счёта нет' },
+  { id: 'matching', label: 'Подбор', processing: 'matching', payment: 'not_issued', matchedIds: [1, 2, 3, 4, 5, 6], note: 'Идёт подбор: 6 из 10 позиций, итог предварительный' },
+  { id: 'offer', label: 'Ждёт оплаты', processing: 'offer_ready', payment: 'awaiting', matchedIds: 'as-is', note: 'Учебные данные как есть: 9 из 10, счёт выставлен' },
+  { id: 'checking', label: 'Оплата проверяется', processing: 'offer_ready', payment: 'checking', matchedIds: 'as-is', note: 'Покупатель оплатил, ждём подтверждения банка' },
+  { id: 'assembling', label: 'Собираем', processing: 'assembling', payment: 'paid', matchedIds: 'as-is', note: 'Оплата поступила, заказ у поставщиков' },
+  { id: 'shipped', label: 'Отгружен', processing: 'shipped', payment: 'paid', matchedIds: 'as-is', note: 'Товары отгружены' },
 ]
 
 export const DEFAULT_DEMO_STATE_ID = 'offer'
@@ -137,36 +141,42 @@ function nextStepFor(demo: DemoState, order: Order, pendingCount: number): NextS
   switch (demo.id) {
     case 'received':
       return {
+        icon: 'wait',
         kind: 'none',
         title: 'От вас ничего не требуется',
         text: `Менеджер проверяет заявку. Напишем на ${email}, когда предложение будет готово.`,
       }
     case 'matching':
       return {
+        icon: 'wait',
         kind: 'none',
         title: 'От вас ничего не требуется',
         text: `Подбираем товары. Цены и сроки появляются в таблице по мере подбора. Сообщим на ${email}, когда счёт будет готов.`,
       }
     case 'offer':
       return {
+        icon: 'action',
         kind: 'required',
         title: 'Проверьте предложение и оплатите счёт',
         text: `Сверьте подобранные товары с вашей заявкой и оплатите счёт.${pendingNote}`,
       }
     case 'checking':
       return {
+        icon: 'wait',
         kind: 'none',
         title: 'Ждём поступления оплаты',
         text: 'Обычно банк подтверждает платёж в течение рабочего дня. Как только деньги поступят, начнём собирать заказ.',
       }
     case 'assembling':
       return {
+        icon: 'box',
         kind: 'none',
         title: 'От вас ничего не требуется',
         text: `Заказываем товары у поставщиков. Срок отгрузки по каждой позиции указан в таблице и считается от даты оплаты.${pendingNote}`,
       }
     default:
       return {
+        icon: 'truck',
         kind: 'required',
         title: 'Проверьте товар при получении',
         text: 'Сверьте количество и комплектность по накладной. Если что-то не так — напишите менеджеру.',
