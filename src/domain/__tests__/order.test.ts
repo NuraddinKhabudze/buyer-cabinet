@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import orderData from '../../data/order.json'
 import type { Order } from '../types'
 import { formatRub, lineTotalMatchesPrice, pluralPositions, positionsGenitive, pricedTotalKopecks } from '../money'
-import { buildView, DEMO_STATES, findDemoState } from '../scenario'
+import { buildView, DEMO_STATES, findDemoState, paymentLane, processingSteps } from '../scenario'
 
 const order = orderData as Order
 
@@ -86,5 +86,29 @@ describe('демо-состояния', () => {
     const assembling = buildView(order, findDemoState('assembling'))
     expect(assembling.demo.processing).toBe('assembling')
     expect(assembling.payment.id).toBe('paid')
+  })
+})
+
+describe('дорожки статусов', () => {
+  it('текущий этап один, предыдущие пройдены', () => {
+    const steps = processingSteps(2)
+    expect(steps.map((step) => step.state)).toEqual(['done', 'done', 'current', 'upcoming', 'upcoming'])
+  })
+
+  it('последний этап отмечается пройденным', () => {
+    expect(processingSteps(4).every((step) => step.state === 'done')).toBe(true)
+  })
+
+  it('пока не оплачено, сборка на дорожке оплаты заблокирована', () => {
+    expect(paymentLane('awaiting').find((segment) => segment.id === 'after')?.locked).toBe(true)
+    expect(paymentLane('paid').find((segment) => segment.id === 'after')?.state).toBe('done')
+  })
+
+  it('дорожка оплаты покрывает все 5 колонок без пропусков', () => {
+    for (const stage of ['not_issued', 'awaiting', 'checking', 'paid'] as const) {
+      const covered = paymentLane(stage).flatMap((segment) =>
+        Array.from({ length: segment.to - segment.from + 1 }, (_, i) => segment.from + i))
+      expect(covered).toEqual([1, 2, 3, 4, 5])
+    }
   })
 })

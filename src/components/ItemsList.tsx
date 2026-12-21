@@ -1,4 +1,5 @@
-import { formatRub, pluralPositions, positionsGenitive, pricedTotalKopecks } from '../domain/money'
+import { useState } from 'react'
+import { formatRub, pricedTotalKopecks } from '../domain/money'
 import type { OrderView } from '../domain/scenario'
 import type { OrderItem } from '../domain/types'
 import { Icon } from './Icon'
@@ -7,34 +8,39 @@ interface Props {
   view: OrderView
 }
 
-function ItemRow({ item, index, queued }: { item: OrderItem; index: number; queued: boolean }) {
+type Filter = 'all' | 'matched' | 'pending'
+
+function ItemRow({ item, queued }: { item: OrderItem; queued: boolean }) {
   const pending = item.status === 'pending'
   return (
     <li className={`item${pending ? ' item--pending' : ''}`}>
-      <div className="item__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</div>
+      <span className={`item__state item__state--${pending ? 'pending' : 'matched'}`} title={pending ? 'Ожидает подбора' : 'Подобрано'}>
+        <Icon name={pending ? 'search' : 'check'} size={14} />
+      </span>
 
       <div className="item__names">
         <p className="item__client">
-          <span className="item__caption">Ваша позиция</span>
+          <span className="item__client-label">Вы запросили</span>
           <span className="item__client-name">{item.clientName}</span>
         </p>
         {pending ? (
-          <div className="offer offer--pending">
-            <span className="offer__status offer__status--pending">
-              <Icon name="search" size={13} />
+          <>
+            <p className="item__offer item__offer--pending">
               {queued ? 'В очереди на подбор' : 'Ищем у поставщиков'}
-            </span>
-            <span className="offer__hint">Цена и срок появятся после подбора</span>
-          </div>
+            </p>
+            <p className="item__meta">Цена и срок появятся после подбора</p>
+          </>
         ) : (
-          <div className="offer">
-            <span className="offer__status">
-              <Icon name="check" size={13} />
-              Предлагаем
-            </span>
-            <span className="offer__name">{item.supplierName}</span>
-            {item.supplierSku && <span className="offer__sku">{item.supplierSku}</span>}
-          </div>
+          <>
+            <p className="item__offer">{item.supplierName}</p>
+            <p className="item__meta">
+              <span className="sku">{item.supplierSku}</span>
+              <span className="item__eta-inline">
+                <Icon name="truck" size={13} />
+                {item.shippingEta}
+              </span>
+            </p>
+          </>
         )}
       </div>
 
@@ -44,23 +50,15 @@ function ItemRow({ item, index, queued }: { item: OrderItem; index: number; queu
           <dd>{item.quantity} {item.unit}</dd>
         </div>
         <div className="fact fact--price">
-          <dt>Цена</dt>
+          <dt>Цена за {item.unit}</dt>
           <dd>{item.unitPriceKopecks === null ? <span className="muted">—</span> : formatRub(item.unitPriceKopecks)}</dd>
         </div>
         <div className="fact fact--sum">
           <dt>Сумма</dt>
           <dd>
             {item.lineTotalKopecks === null
-              ? <span className="muted">не оценена</span>
+              ? <span className="pending-text">не оценена</span>
               : <strong>{formatRub(item.lineTotalKopecks)}</strong>}
-          </dd>
-        </div>
-        <div className="fact fact--eta">
-          <dt>Отгрузка</dt>
-          <dd>
-            {item.shippingEta
-              ? <span className="eta"><Icon name="truck" size={14} />{item.shippingEta}</span>
-              : <span className="muted">уточняется</span>}
           </dd>
         </div>
       </dl>
@@ -69,80 +67,67 @@ function ItemRow({ item, index, queued }: { item: OrderItem; index: number; queu
 }
 
 export function ItemsList({ view }: Props) {
-  const total = pricedTotalKopecks(view.items)
+  const [filter, setFilter] = useState<Filter>('all')
   const queued = view.demo.processing === 'received'
-  const allPending = view.matchedCount === 0
-  const percent = Math.round((view.matchedCount / view.items.length) * 100)
+  const total = pricedTotalKopecks(view.items)
+
+  const filters: { id: Filter; label: string; count: number }[] = [
+    { id: 'all', label: 'Все', count: view.items.length },
+    { id: 'matched', label: 'Подобрано', count: view.matchedCount },
+    { id: 'pending', label: 'На подборе', count: view.pendingCount },
+  ]
+
+  const visible = view.items.filter((item) => {
+    if (filter === 'matched') return item.status === 'matched'
+    if (filter === 'pending') return item.status === 'pending'
+    return true
+  })
 
   return (
     <section className="card items" aria-labelledby="items-title">
       <header className="items__header">
         <div>
-          <p className="overline">Состав заявки</p>
           <h2 id="items-title" className="section-title">Товары</h2>
+          <p className="items__sub">Слева — как в вашей заявке, под ним — что мы предлагаем от поставщика</p>
         </div>
-        <div className="items__progress">
-          <span className="items__progress-text">
-            {allPending ? 'Подбор не начат' : <>Подобрано <strong>{view.matchedCount}</strong> из {view.items.length}</>}
-          </span>
-          <span className="progress" aria-hidden="true">
-            <span className="progress__bar" style={{ width: `${percent}%` }} />
-          </span>
+        <div className="segmented" role="group" aria-label="Фильтр позиций">
+          {filters.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={`segmented__option${filter === option.id ? ' is-active' : ''}`}
+              aria-pressed={filter === option.id}
+              onClick={() => setFilter(option.id)}
+              disabled={option.count === 0 && option.id !== 'all'}
+            >
+              {option.label}
+              <span className="segmented__count">{option.count}</span>
+            </button>
+          ))}
         </div>
       </header>
 
       <div className="items__head" aria-hidden="true">
-        <span>№</span>
-        <span>Ваша позиция и предложение поставщика</span>
+        <span />
+        <span>Позиция</span>
         <span>Кол-во</span>
         <span>Цена</span>
         <span>Сумма</span>
-        <span>Отгрузка</span>
       </div>
 
       <ol className="items__list">
-        {view.items.map((item, index) => (
-          <ItemRow key={item.id} item={item} index={index} queued={queued} />
+        {visible.map((item) => (
+          <ItemRow key={item.id} item={item} queued={queued} />
         ))}
       </ol>
 
       <footer className="items__footer">
-        {allPending ? (
-          <div className="summary">
-            <p className="summary__row summary__row--total">
-              <span>Итог</span>
-              <span className="muted">появится после подбора</span>
-            </p>
-          </div>
-        ) : (
-          <div className="summary">
-            <p className="summary__row">
-              <span>Подобрано · {view.matchedCount} {pluralPositions(view.matchedCount)}</span>
-              <span>{formatRub(total)}</span>
-            </p>
-            {view.pendingCount > 0 && (
-              <p className="summary__row summary__row--pending">
-                <span>На подборе · {view.pendingCount} {pluralPositions(view.pendingCount)}</span>
-                <span>цена уточняется</span>
-              </p>
-            )}
-            <p className="summary__row summary__row--total">
-              <span>{view.invoiceAvailable ? 'Итого по счёту' : 'Предварительный итог'}</span>
-              <strong>{formatRub(total)}</strong>
-            </p>
-            {view.pendingCount > 0 && (
-              <p className="summary__note">
-                <Icon name="action" size={16} />
-                <span>
-                  Итог указан без учёта {view.pendingCount} {positionsGenitive(view.pendingCount)} на подборе.
-                  {view.invoiceAvailable
-                    ? ' Когда подберём — пришлём отдельное предложение и счёт, текущий счёт не изменится.'
-                    : ' Итог изменится, когда подбор закончится.'}
-                </span>
-              </p>
-            )}
-          </div>
-        )}
+        <span>
+          {view.matchedCount === 0
+            ? 'Цены появятся после подбора'
+            : `Итого по ${view.matchedCount} из ${view.items.length} позиций`}
+        </span>
+        {view.matchedCount > 0 && <strong>{formatRub(total)}</strong>}
       </footer>
     </section>
   )

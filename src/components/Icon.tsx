@@ -1,4 +1,4 @@
-export type IconName = 'action' | 'wait' | 'box' | 'truck' | 'download' | 'copy' | 'check' | 'search' | 'logo'
+export type IconName = 'action' | 'wait' | 'box' | 'truck' | 'download' | 'copy' | 'check' | 'search' | 'logo' | 'doc' | 'lock' | 'keyboard'
 
 const PATHS: Record<IconName, string[]> = {
   action: ['M12 8v5', 'M12 16.5h.01', 'M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z'],
@@ -9,6 +9,9 @@ const PATHS: Record<IconName, string[]> = {
   copy: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
   check: ['m5 12 5 5 9-10'],
   search: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z', 'm20 20-4-4'],
+  doc: ['M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z', 'M14 3v5h5', 'M9 13h6', 'M9 17h4'],
+  lock: ['M6 11h12v9H6z', 'M8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
+  keyboard: ['M3 7h18v10H3z', 'M7 11h.01', 'M11 11h.01', 'M15 11h.01', 'M8 14h8'],
   logo: ['M4 7h16l-1.5 11a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7L4 7Z', 'M9 7V5a3 3 0 0 1 6 0v2'],
 }
 

@@ -199,3 +199,49 @@ export function buildView(order: Order, demo: DemoState): OrderView {
     nextStep: nextStepFor(demo, order, pendingCount),
   }
 }
+
+export type StepState = 'done' | 'current' | 'upcoming'
+
+export interface ProcessingStep {
+  stage: StageInfo<ProcessingStage>
+  state: StepState
+}
+
+export function processingSteps(processingIndex: number): ProcessingStep[] {
+  const last = PROCESSING_STAGES.length - 1
+  return PROCESSING_STAGES.map((stage, index) => {
+    let state: StepState = 'upcoming'
+    if (index < processingIndex || (index === last && processingIndex === last)) state = 'done'
+    else if (index === processingIndex) state = 'current'
+    return { stage, state }
+  })
+}
+
+export interface LaneSegment {
+  id: string
+  from: number
+  to: number
+  title: string
+  hint: string
+  state: StepState
+  locked?: boolean
+}
+
+export function paymentLane(payment: PaymentStage): LaneSegment[] {
+  const invoice: LaneSegment = payment === 'not_issued'
+    ? { id: 'invoice', from: 1, to: 2, title: 'Счёт готовится', hint: 'Выставим, когда подберём товары', state: 'current' }
+    : { id: 'invoice', from: 1, to: 2, title: 'Счёт выставлен', hint: 'Можно скачать PDF', state: 'done' }
+
+  const payStep: Record<PaymentStage, LaneSegment> = {
+    not_issued: { id: 'pay', from: 3, to: 3, title: 'Оплата счёта', hint: 'После выставления счёта', state: 'upcoming' },
+    awaiting: { id: 'pay', from: 3, to: 3, title: 'Ожидает оплаты', hint: 'Оплатите счёт', state: 'current' },
+    checking: { id: 'pay', from: 3, to: 3, title: 'Проверяем поступление', hint: 'Ждём подтверждения банка', state: 'current' },
+    paid: { id: 'pay', from: 3, to: 3, title: 'Оплачено', hint: 'Оплата поступила', state: 'done' },
+  }
+
+  const after: LaneSegment = payment === 'paid'
+    ? { id: 'after', from: 4, to: 5, title: 'Оплата получена', hint: 'Заказ передан в работу', state: 'done' }
+    : { id: 'after', from: 4, to: 5, title: 'Сборка начнётся после оплаты', hint: 'Сроки отгрузки считаются от даты оплаты', state: 'upcoming', locked: true }
+
+  return [invoice, payStep[payment], after]
+}

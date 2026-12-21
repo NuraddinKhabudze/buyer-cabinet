@@ -3,9 +3,10 @@ import orderData from './data/order.json'
 import type { Order } from './domain/types'
 import { buildView, DEFAULT_DEMO_STATE_ID, findDemoState } from './domain/scenario'
 import { DemoSwitcher } from './components/DemoSwitcher'
-import { OrderHeader } from './components/OrderHeader'
-import { StatusTracks } from './components/StatusTracks'
+import { OrderTitle } from './components/OrderTitle'
+import { StatusPanel } from './components/StatusPanel'
 import { ItemsList } from './components/ItemsList'
+import { SummaryCard } from './components/SummaryCard'
 import { Requisites } from './components/Requisites'
 import { MobilePayBar } from './components/MobilePayBar'
 import { Icon } from './components/Icon'
@@ -32,7 +33,7 @@ export default function App() {
     } else {
       url.searchParams.set('state', id)
     }
-    window.history.pushState(null, '', url)
+    window.history.replaceState(null, '', url)
     setStateId(id)
   }, [])
 
@@ -53,12 +54,22 @@ export default function App() {
             {order.payer.name}
           </span>
         </header>
-        <main className="layout" key={demo.id}>
-          <OrderHeader order={order} view={view} />
-          <StatusTracks view={view} />
-          <ItemsList view={view} />
-          <Requisites order={order} />
-        </main>
+
+        <OrderTitle order={order} view={view} />
+
+        <div className="layout" key={demo.id}>
+          <main className="layout__main">
+            <StatusPanel view={view} />
+            <ItemsList view={view} />
+          </main>
+          <aside className="layout__side" aria-label="Сумма, счёт и реквизиты">
+            <div className="layout__sticky">
+              <SummaryCard order={order} view={view} />
+              <Requisites order={order} />
+            </div>
+          </aside>
+        </div>
+
         <footer className="page-footer">
           Учебный прототип. Все реквизиты и документы вымышленные, счёт не предназначен для оплаты.
         </footer>

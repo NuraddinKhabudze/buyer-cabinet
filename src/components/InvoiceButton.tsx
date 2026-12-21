@@ -10,29 +10,25 @@ interface Props {
 }
 
 export function InvoiceButton({ invoice, available, paid, compact = false }: Props) {
+  const text = compact ? 'Счёт PDF' : 'Скачать счёт (PDF)'
+
   if (!available) {
     return (
-      <div className="invoice">
-        <button type="button" className="btn btn--primary" disabled>
-          <Icon name="download" size={18} />
-          {compact ? 'Счёт' : 'Скачать счёт (PDF)'}
-        </button>
-        {!compact && <p className="invoice__hint">Счёт появится, когда будет готово предложение.</p>}
-      </div>
+      <button type="button" className="btn btn--primary" disabled title="Счёт появится, когда будет готово предложение">
+        <Icon name="download" size={18} />
+        {text}
+      </button>
     )
   }
 
   return (
-    <div className="invoice">
-      <a
-        className={`btn ${paid ? 'btn--secondary' : 'btn--primary'}`}
-        href={invoiceHref(invoice)}
-        download={invoiceDownloadName(invoice)}
-      >
-        <Icon name="download" size={18} />
-        {compact ? 'Счёт PDF' : 'Скачать счёт (PDF)'}
-      </a>
-      {!compact && <p className="invoice__hint">Счёт № {invoice.number}. {invoice.note}</p>}
-    </div>
+    <a
+      className={`btn ${paid ? 'btn--secondary' : 'btn--primary'}`}
+      href={invoiceHref(invoice)}
+      download={invoiceDownloadName(invoice)}
+    >
+      <Icon name="download" size={18} />
+      {text}
+    </a>
   )
 }
